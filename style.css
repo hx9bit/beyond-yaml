@@ -40,3 +40,6 @@ article .banner{border-radius:12px;margin-bottom:28px}
 .card:has(.banner) div{padding:clamp(22px,3vw,36px)}
 @media(min-width:851px){.card .banner{width:50%;align-self:stretch}}
 @media(max-width:850px){.card:has(.banner){flex-direction:column-reverse;align-items:start}}
+details details{margin:0 0 16px;padding:0 16px;background:#f1f3e9;border-radius:8px;border:0}
+details details:last-of-type{border:0}
+details details[open]{padding-bottom:1px}

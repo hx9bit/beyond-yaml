@@ -47,15 +47,54 @@ ${body.includes("data-tex") ? mathAssets : ""}
 <nav><a ${about?'':'aria-current="true"'} href="${base}">Riddles</a><a ${about?'aria-current="page"':''} href="${base}about/">About</a></nav></header>
 <main>${body}</main></body></html>`)
 }
+// A level-two heading starts a section. Keep fenced code and math blocks intact.
+function loadRiddle(dir) {
+  const source = dir+'riddle.md'
+  if (!existsSync(source)) {
+    return {
+      problem: read(dir+'problem.md'),
+      sections: [['Hint','hint.md'], ['Solution','solution.md'], ['Lean source','Proof.lean']]
+        .filter(([, file]) => file === 'solution.md' || existsSync(dir+file))
+        .map(([label,file]) => ({label, text: read(dir+file), lean: file.endsWith('.lean')}))
+    }
+  }
+
+  const parts = []
+  for (const token of marked.lexer(read(source))) {
+    if (token.type === 'heading' && token.depth === 2) {
+      parts.push({label: token.text, text: ''})
+    } else if (parts.length) {
+      parts.at(-1).text += token.raw
+    } else if (token.raw.trim()) {
+      throw Error(source+' must start with ## Problem')
+    }
+  }
+  if (parts[0]?.label !== 'Problem') throw Error('Expected ## Problem in '+source)
+  for (const part of parts) {
+    part.text = part.text.trim()
+    const link = part.text.match(/^\[[^\]\n]*\]\(([\w.-]+\.(?:md|lean))\)$/)
+    if (link) {
+      part.text = read(dir+link[1])
+      part.lean = link[1].endsWith('.lean')
+    }
+    if (!part.text.trim()) throw Error('Empty section in '+source+': '+part.label)
+  }
+  const [problem, ...sections] = parts
+  return {problem: problem.text, sections}
+}
+
+function renderSection({label, text, lean}) {
+  const body = lean ? '<pre><code>'+escape(text)+'</code></pre>' : marked.parse(text)
+  return `<details><summary>${escape(label)}</summary>${body}</details>`
+}
+
 for(const slug of readdirSync(root).sort().reverse()){
   if(!/^[a-z0-9-]+$/.test(slug)) throw Error('Invalid slug '+slug)
   const dir = root+'/'+slug+'/'
   const optional = file => existsSync(dir+file)?read(dir+file):''
-  const problem = read(dir+'problem.md')
+  const {problem, sections} = loadRiddle(dir)
   const title = problem.match(/^# (.+)/)?.[1]
   if(!title) throw Error('Missing title in '+dir)
-  const hint = optional('hint.md'), proof = optional('Proof.lean')
-  const reveal = (label,html) => `<details><summary>${label}</summary>${html}</details>`
   const url = 'riddles/'+slug+'/'
   const intro = marked.lexer(problem).find(token => token.type === 'paragraph')?.text ?? ''
   const sentence = intro.match(/^.{1,60}?[.!?](?=\s|$)/)?.[0]
@@ -67,9 +106,7 @@ for(const slug of readdirSync(root).sort().reverse()){
   const share = discussion || 'https://github.com/'+repo+'/discussions/new?title='+encodeURIComponent(title)
   page(url,title,`<article><a class="back" href="../../">← All riddles</a>
     ${marked.parse(problem).replace("</h1>", () => "</h1>"+banner(""))}${optional('figure.html')}
-    ${hint?reveal('Hint',marked.parse(hint)):''}
-    ${reveal('Solution',marked.parse(read(dir+'solution.md')))}
-    ${proof?reveal('Lean source','<pre><code>'+escape(proof)+'</code></pre>'):''}
+    ${sections.map(renderSection).join('')}
     <p><a href="${escape(share)}">Share your solution on GitHub ↗</a></p></article>`)
   if(hasBanner) copyFileSync(dir+'banner.webp','dist/'+url+'banner.webp')
   cards.push(`<a class="card" href="${url}"><div><h2>${escape(title)}</h2><p>${escape(excerpt)}</p>
