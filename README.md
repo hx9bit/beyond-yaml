@@ -34,6 +34,6 @@ Try recording the first four rounds.
 - Put the full URL of a GitHub discussion in `discussion.txt` to collect replies in one thread. Otherwise the link opens a new discussion in the site repository.
 - Build, preview, commit and push to main. Only publish trusted files. Markdown and figures allow raw HTML. Hidden solutions are visible in the page source.
 
-## First deployment
+## Repository setup
 
-Commit the site to `main` first. The launcher publishes committed changes only. Run `npm run launch` in a terminal with GitHub CLI and Git configured. This creates the public hx9bit/beyond-yaml repository, enables Discussions and GitHub Pages, pushes main and watches the deployment. Subsequent pushes to main publish automatically.
+For a new repository only, `npm run setup` configures GitHub Pages and Discussions without pushing commits. The existing site is already configured.

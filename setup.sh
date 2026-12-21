@@ -12,8 +12,6 @@ main() {
   build_site
   configure_github_repository
   configure_pages
-  push_site
-  watch_deployment
 }
 
 fail() {
@@ -37,9 +35,8 @@ authenticate() {
 check_local_repository() {
   [[ -e .git ]] || fail "Initialize Git in the site directory first."
   git rev-parse --verify HEAD >/dev/null 2>&1 ||
-    fail "Commit the site to main before launching."
+    fail "Commit the site before setup."
 
-  [[ $(git branch --show-current) == main ]] || fail "Expected main."
 
   local origin
   origin=$(git remote get-url origin 2>/dev/null || true)
@@ -71,33 +68,6 @@ configure_pages() {
 
   [[ $(gh api "$pages_endpoint" --jq .build_type) == workflow ]] ||
     fail "Select GitHub Actions in Pages settings."
-}
-
-push_site() {
-  # Scope the credential override to this push.
-  git -c credential.helper= \
-      -c "credential.helper=!gh auth git-credential" \
-      push -u origin main
-}
-
-watch_deployment() {
-  local commit run_id attempt
-  commit=$(git rev-parse HEAD)
-
-  # Actions may take up to a minute to list the new run before we can watch it.
-  for attempt in {1..15}; do
-    sleep 4
-    run_id=$(gh run list -R "$repository" --commit "$commit" \
-      --json databaseId --jq '.[0].databaseId // empty')
-
-    if [[ -n $run_id ]]; then
-      gh run watch "$run_id" -R "$repository" --exit-status
-      gh api "$pages_endpoint" --jq .html_url
-      return
-    fi
-  done
-
-  fail "Check https://github.com/$repository/actions for deployment status."
 }
 
 main
