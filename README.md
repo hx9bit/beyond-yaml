@@ -32,7 +32,15 @@ Try recording the first four rounds.
 - Add `banner.webp` for an optional wide image on both pages.
 - Existing folders without `riddle.md` still use `problem.md`, optional `hint.md`, `solution.md` and optional `Proof.lean`.
 - Put the full URL of a GitHub discussion in `discussion.txt` to collect replies in one thread. Otherwise the link opens a new discussion in the site repository.
-- Build, preview, commit and push to main. Only publish trusted files. Markdown and figures allow raw HTML. Hidden solutions are visible in the page source.
+- Only publish trusted files. Markdown and figures allow raw HTML. Hidden solutions are visible in the page source.
+
+## Review and publish
+
+1. Start from an updated main branch with `git switch main` and `git pull --ff-only`.
+2. Run `git switch -c riddles/my-riddle`. Edit and preview with `npm run dev`.
+3. Stage the intended files and commit. Run `npm run review` with GitHub CLI authenticated and Git push access to origin.
+4. Open the printed pull request URL. Review **Files changed** and wait for **Build site** to pass. Commit fixes and rerun `npm run review` to update the same PR.
+5. Merge on GitHub when satisfied. The push to main triggers GitHub Pages automatically.
 
 ## Repository setup
 
