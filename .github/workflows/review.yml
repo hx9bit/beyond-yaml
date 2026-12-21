@@ -1,0 +1,87 @@
+name: Review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# Compare the PR merge commit with its first parent (the target branch).
+env:
+  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+jobs:
+  build-site:
+    name: Build site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+
+  verify-lean-proofs:
+    name: Verify Lean proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Find changed Lean files
+        run: |
+          git diff --no-renames --diff-filter=AMT --name-only -z "$BASE_SHA" HEAD -- '*.lean' > "$RUNNER_TEMP/proofs"
+          if [[ -s "$RUNNER_TEMP/proofs" ]]; then
+            echo 'CHECK_LEAN=true' >> "$GITHUB_ENV"
+          else
+            echo 'No changed Lean files.'
+          fi
+      - name: Install Lean
+        if: env.CHECK_LEAN == 'true'
+        run: |
+          version=4.19.0
+          curl -fsSL --retry 3 "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst" -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-$version-linux/bin" >> "$GITHUB_PATH"
+      - name: Check standalone proofs
+        if: env.CHECK_LEAN == 'true'
+        run: |
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            lean -DwarningAsError=true "./$file" </dev/null
+          done < "$RUNNER_TEMP/proofs"
+
+  validate-riddles:
+    name: Validate riddles
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Validate changed riddles
+        run: |
+          # Renames affect both the original folder and the destination.
+          git diff --no-renames --name-only -z "$BASE_SHA" HEAD -- content/riddles/ > "$RUNNER_TEMP/riddles"
+          if [[ ! -s "$RUNNER_TEMP/riddles" ]]; then
+            echo 'No changed riddles.'
+            exit 0
+          fi
+          npm install --no-save --ignore-scripts katex@0.16.22
+          node scripts/validate-riddles.mjs < "$RUNNER_TEMP/riddles"
