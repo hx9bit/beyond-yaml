@@ -27,7 +27,7 @@ Try recording the first four rounds.
 ```
 
 - Write each section directly in `riddle.md` or use a single Markdown link to a sibling `.md` or `.lean` file. Keep the problem’s plain-text `# Title` as its first line. Use `###` for subheadings inside a section.
-- Inline Lean goes in a fenced code block. Linked Lean files are displayed as source. Neither is executed.
+- Inline Lean goes in a fenced code block. Linked Lean files are displayed as source. The website only displays code. CI checks changed standalone `.lean` files.
 - Use `$N^2$` for inline math or put `$$` on separate lines around display math. KaTeX loads from jsDelivr.
 - Add `banner.webp` for an optional wide image on both pages.
 - Existing folders without `riddle.md` still use `problem.md`, optional `hint.md`, `solution.md` and optional `Proof.lean`.
