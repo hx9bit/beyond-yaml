@@ -2,6 +2,7 @@
   "name": "beyond-yaml",
   "private": true,
   "scripts": {
+    "protect:main": "bash protect-main.sh",
     "build": "node build.mjs",
     "review": "bash review.sh",
     "dev": "npm run build && python -m http.server 8000 --bind 127.0.0.1 -d dist",

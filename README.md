@@ -2,6 +2,12 @@
 
 Use Node 24 or newer. Run `npm install --ignore-scripts`, then `npm run dev`. Open http://127.0.0.1:8000/. After edits, run `npm run build` in another terminal and refresh.
 
+## Protect main
+
+After all three CI checks pass on a pull request, run `npm run protect:main` with jq, an authenticated GitHub CLI and repository admin access. This applies [the ruleset](.github/rulesets/main.json) to hx9bit/beyond-yaml immediately. It requires a PR and passing checks for the site build, Lean proofs and riddles, with zero external approvals for solo review.
+
+Rerun the command to replace the same named ruleset with the local configuration. Keep its name stable to avoid creating another ruleset. Merging the JSON alone does not change GitHub settings.
+
 ## Publish a riddle
 
 Create a folder under `content/riddles/` using lowercase letters, numbers and hyphens. The folder name becomes the URL. Folders sort in descending alphabetical order, so use a YYYY-MM-DD prefix for newest first.
