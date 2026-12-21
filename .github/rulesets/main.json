@@ -25,7 +25,9 @@
       "parameters": {
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
-          { "context": "Build site" }
+          { "context": "Build site" },
+          { "context": "Verify Lean proofs" },
+          { "context": "Validate riddles" }
         ]
       }
     },
