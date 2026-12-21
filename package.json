@@ -1,0 +1,12 @@
+{
+  "name": "beyond-yaml",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npm run build && python -m http.server 8000 --bind 127.0.0.1 -d dist",
+    "launch": "bash launch.sh"
+  },
+  "dependencies": {
+    "marked": "18.0.11"
+  }
+}
