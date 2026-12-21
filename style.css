@@ -24,8 +24,6 @@ article h1{font-size:clamp(40px,6vw,62px);margin:26px 0}
 details{border-top:1px solid #ccd0bf}
 details:last-of-type{border-bottom:1px solid #ccd0bf}
 summary{cursor:pointer;padding:20px 0;list-style:none}
-summary:after{content:'+'}
-details[open] summary:after{content:'−'}
 pre{overflow:auto;background:#ebeee1;padding:20px}
 @media(max-width:650px){.card{flex-direction:column-reverse;align-items:start;gap:0}.card figure{width:100%}nav a{font-size:14px}}
 .brand{display:inline-flex;align-items:center;gap:clamp(6px,1vw,11px)}
