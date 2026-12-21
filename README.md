@@ -1,5 +1,7 @@
 # Beyond YAML
 
+[Visit Beyond YAML](https://hx9bit.github.io/beyond-yaml/)
+
 Use Node 24 or newer. Run `npm install --ignore-scripts`, then `npm run dev`. Open http://127.0.0.1:8000/. After edits, run `npm run build` in another terminal and refresh.
 
 ## Protect main
